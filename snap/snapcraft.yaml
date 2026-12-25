@@ -6,42 +6,46 @@ title: FreeToken
 icon: snap/gui/freetoken.png
 summary: Run large Mixture-of-Experts language models on a local NVIDIA GPU
 description: |
-  FreeToken is an edge-native Mixture-of-Experts serving engine. It runs
-  frontier-scale open-weight models on consumer NVIDIA GPUs by sharing the
-  work between the GPU, the CPU and host memory, and serves them through
-  OpenAI and Anthropic-compatible HTTP APIs.
-
-  FreeToken Desktop can connect to the optional user backend to share
-  this snap's engine, CUDA runtime and models.
-
-  **Examples**
-
-     freetoken serve --model ~/models/Qwen3.6-35B-A3B
-     freetoken serve --model Qwen/Qwen3.6-35B-A3B --port 1919
-     freetoken shell
-     freetoken ctl stats
-     freetoken checkpoint --model ~/models/<hf-dir> --out ~/models/<ftw-dir>
+  FreeToken is a Mixture-of-Experts serving engine. It runs very large
+  open-weight models on consumer NVIDIA GPUs by sharing the work between the
+  GPU, the CPU and system memory, and serves them through OpenAI and
+  Anthropic-compatible HTTP APIs.
 
   **Requirements**
 
-  Local inference requires an NVIDIA GPU (RTX 30 series or newer) with
-  driver 580 or newer and the CUDA component:
+  Local inference needs an NVIDIA GPU (RTX 30 series or newer) with driver 580
+  or newer, and the cuda component. Allow user services in snapd before you
+  install the snap:
 
+     sudo snap set system experimental.user-daemons=true
      sudo snap install freetoken+cuda
 
-  The remote chat shell and control commands work without the component.
+  The chat shell and control commands work without the component.
 
-  **Files**
+  **Getting started**
 
-  Models downloaded from Hugging Face and runtime caches are kept in
-  ~/snap/freetoken/common. Local models can be read from your home
-  directory. For models on USB drives and other removable media
-  (/media, /mnt), run:
+  Serve a model on `http://127.0.0.1:1919`:
 
-     sudo snap connect freetoken:removable-media
+     freetoken serve --model Qwen/Qwen3.6-35B-A3B --port 1919
 
-  An optional background service is disabled until a model is configured
-  with snap set.
+  In a second terminal, chat with it or see its statistics:
+
+     freetoken shell
+     freetoken ctl stats
+
+  **Settings**
+
+  To run it as a background service instead:
+
+     sudo snap set freetoken daemon.model=Qwen/Qwen3.6-35B-A3B daemon.enabled=true
+
+  Models and caches are kept in ~/snap/freetoken/common, and in
+  /var/snap/freetoken/common for the service.
+
+  **Access**
+
+  The freetoken command can read models in your home directory. The service
+  cannot, so put its models in /var/snap/freetoken/common/models.
 license: Apache-2.0
 grade: stable
 confinement: strict
